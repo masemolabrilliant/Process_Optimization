@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h1 class="mb-0">Route Segments</h1>
+  <a class="btn btn-primary" href="{{ url_for('route_segments_add') }}">Add Segment</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Segment ID</th>
+          <th>From → To<br><small class="text-muted">(node name / code)</small></th>
+          <th>Distance (km)</th>
+          <th>Speed (kph)</th>
+          <th>Track</th>
+          <th>Power</th>
+          <th>Grad (%)</th>
+          <th>Axle (t)</th>
+          <th>Headway (min)</th>
+          <th>Siding cap.</th>
+          <th>Access R/km</th>
+          <th>Disrupt?</th>
+          <th>Availability windows</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in segments %}
+        <tr>
+          <td class="fw-semibold text-primary">{{ s.segment_id }}</td>
+          <td>
+            <div>{{ nodes.get(s.origin_node, s.origin_node) }} → {{ nodes.get(s.destination_node, s.destination_node) }}</div>
+            <div class="text-muted small">({{ s.origin_node }}) → ({{ s.destination_node }})</div>
+          </td>
+          <td>{{ "%.1f"|format(s.distance_km or 0) }}</td>
+          <td>{{ "%.0f"|format(s.speed_limit_kph or 0) }}</td>
+          <td>{{ s.track_type }}</td>
+          <td>{{ s.electrification_type }}</td>
+          <td>{{ "%.1f"|format(s.gradient_pct or 0) }}</td>
+          <td>{{ "%.1f"|format(s.axle_load_limit_tons or 0) }}</td>
+          <td>{{ "%.1f"|format(s.headway_min or 0) }}</td>
+          <td>{{ s.siding_capacity or "—" }}</td>
+          <td>{{ "%.2f"|format(s.access_charge_per_km or 0) }}</td>
+          <td>{{ "Yes" if s.disruption_flag else "No" }}</td>
+          <td>
+            {% set summary = avail_map.get(s.segment_id) %}
+            {% if summary %}
+              {{ summary }}
+            {% else %}
+              <span class="text-muted">none</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('route_segments_edit', segment_id=s.segment_id) }}">Edit</a>
+            <form class="d-inline" method="post" action="{{ url_for('route_segments_delete', segment_id=s.segment_id) }}" onsubmit="return confirm('Delete {{ s.segment_id }}?');">
+              <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="14" class="text-center text-muted py-4">No segments added yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+{% endblock %}

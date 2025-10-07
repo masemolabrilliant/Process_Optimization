@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Corridors{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Corridors</h2>
+  <a class="btn btn-primary" href="{{ url_for('route_corridors_add') }}">Add Corridor</a>
+</div>
+
+<table class="table table-hover align-middle">
+  <thead class="table-light">
+    <tr>
+      <th style="width:18%">Code</th>
+      <th style="width:42%">Name</th>
+      <th style="width:16%"># Nodes</th>
+      <th style="width:16%"># Segments</th>
+      <th style="width:8%"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in corridors %}
+    <tr>
+      <td class="text-muted fw-semibold">{{ c.code }}</td>
+      <td>{{ c.name }}</td>
+      <td>{{ c.node_count }}</td>
+      <td>{{ c.segment_count }}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('route_corridors_edit', code=c.code) }}">Edit</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

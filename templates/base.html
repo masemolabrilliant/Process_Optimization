@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Optimization System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- App styles first so you can override Bootstrap if needed -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <!-- Bootstrap 4.5.2 -->
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+  <!-- Optional: Font Awesome (icons for toggles/carets) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+
+<body class="has-admin-layout">
+  <!-- Top navbar -->
+  <nav class="navbar navbar-light bg-light border-bottom fixed-top">
+    <div class="container-fluid">
+      <div class="d-flex align-items-center">
+        <!-- Sidebar open/close (mobile & desktop collapse) -->
+        <button class="btn btn-outline-secondary mr-2" id="sidebarToggle" aria-label="Toggle sidebar">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <a class="navbar-brand mb-0 h1" href="{{ url_for('index') }}">Optimization System</a>
+      </div>
+
+      <!-- Keep whatever you had on the right (user, etc.) -->
+      <div class="d-flex align-items-center">
+        <!-- Example placeholder -->
+        <span class="text-muted small">v1.0</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Admin 2-pane layout -->
+  <div class="admin-layout d-md-flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class=" pl-3 sidebar sidebar-offcanvas border-right">
+      <div class="p-3 d-flex align-items-center justify-content-between">
+        <span class="section-title mb-0">Menu</span>
+
+        <!-- Collapse (desktop) -->
+        <button class="btn btn-sm btn-outline-secondary d-none d-md-inline-block" id="sidebarCollapse" title="Collapse sidebar">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+      </div>
+
+      <hr class="my-0">
+
+      <nav class="sidebar-links p-2">
+
+        <!-- Dashboard (no dropdown) -->
+        <a href="{{ url_for('index') }}" class="d-flex align-items-center justify-content-between sidebar-toggle py-2 px-2">
+          <span><i class="fas fa-chart-line mr-2"></i> Dashboard</span>
+        </a>
+
+        <!-- Job Optimizations -->
+        <a class="d-flex align-items-center justify-content-between sidebar-toggle py-2 px-2"
+           data-toggle="collapse" href="#jobOptimizations" role="button" aria-expanded="false" aria-controls="jobOptimizations">
+          <span><i class="fas fa-cogs mr-2"></i> Job Optimizations</span>
+          <span class="caret small"></span>
+        </a>
+        
+        <div class="collapse" id="jobOptimizations" data-parent="">
+          <ul class="nav flex-column pl-3">
+            <!-- Resources dropdown -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center justify-content-between sidebar-toggle py-1 px-2"
+                 data-toggle="collapse" href="#resources" role="button" aria-expanded="false" aria-controls="resources">
+                <span>Resources</span>
+                <span class="caret small"></span>
+              </a>
+              <div class="collapse" id="resources">
+                <ul class="nav flex-column pl-3">
+                  <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('view_equipments') }}">Equipments</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('view_jobs') }}">Jobs</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('view_skills') }}">Skills</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('view_tools') }}">Tools</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('view_materials') }}">Material</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('view_technicians') }}">Technicians</a></li>
+                </ul>
+              </div>
+            </li>
+            
+            <!-- Optimizer (no dropdown, same level as Resources) -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="{{ url_for('optimize_jobs') }}">
+                <span>Optimizer</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="{{ url_for('jobs_results_latest') }}">
+                <span>Results</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Route Optimization -->
+        <a class="d-flex align-items-center justify-content-between sidebar-toggle py-2 px-2"
+           data-toggle="collapse" href="#routeOptimization" role="button" aria-expanded="false" aria-controls="routeOptimization">
+          <span><i class="fas fa-route mr-2"></i> Route Optimization</span>
+          <span class="caret small"></span>
+        </a>
+        
+        <div class="collapse" id="routeOptimization" data-parent="">
+          <ul class="nav flex-column pl-3">
+            <!-- Resources dropdown -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center justify-content-between sidebar-toggle py-1 px-2"
+                 data-toggle="collapse" href="#routeResources" role="button" aria-expanded="false" aria-controls="routeResources">
+                <span>Resources</span>
+                <span class="caret small"></span>
+              </a>
+              <div class="collapse" id="routeResources">
+                <ul class="nav flex-column pl-3">
+                <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('route_corridors_list') }}">Corridors</a></li>
+
+                <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('route_nodes_list') }}">Nodes</a></li>
+                <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('route_segments_list') }}">Segments</a></li>
+                <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('route_locomotives_list') }}">Locomotives</a></li>
+                <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('route_cargo_list') }}">Cargo Jobs</a></li>
+                <li class="nav-item"><a class="nav-link py-1" href="{{ url_for('route_crew_list') }}">Crew</a></li>
+
+                </ul>
+              </div>
+            </li>
+            
+            <!-- Optimizer -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="{{url_for('optimize_route')}}">
+                <span>Optimizer</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="{{url_for('route_results_latest')}}">
+                <span>Results</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Fuel & Emissions Optimization -->
+        <a class="d-flex align-items-center justify-content-between sidebar-toggle py-2 px-2"
+           data-toggle="collapse" href="#fuelOptimization" role="button" aria-expanded="false" aria-controls="fuelOptimization">
+          <span><i class="fas fa-gas-pump mr-2"></i> Fuel & Emissions Optimization</span>
+          <span class="caret small"></span>
+        </a>
+        
+        <div class="collapse" id="fuelOptimization" data-parent="">
+          <ul class="nav flex-column pl-3">
+            <!-- Resources dropdown -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center justify-content-between sidebar-toggle py-1 px-2"
+                 data-toggle="collapse" href="#fuelResources" role="button" aria-expanded="false" aria-controls="fuelResources">
+                <span>Resources</span>
+                <span class="caret small"></span>
+              </a>
+              <div class="collapse" id="fuelResources">
+                <ul class="nav flex-column pl-3">
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Fuel Data</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Emission Standards</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Vehicle Fleet</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Efficiency Metrics</a></li>
+                </ul>
+              </div>
+            </li>
+            
+            <!-- Optimizer -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="#">
+                <span>Optimizer</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        
+        <!-- Asset Utilization -->
+        <a class="d-flex align-items-center justify-content-between sidebar-toggle py-2 px-2"
+           data-toggle="collapse" href="#assetOptimization" role="button" aria-expanded="false" aria-controls="assetOptimization">
+          <span><i class="fas fa-tools mr-2"></i> Asset Utilization</span>
+          <span class="caret small"></span>
+        </a>
+        
+        <div class="collapse" id="assetOptimization" data-parent="">
+          <ul class="nav flex-column pl-3">
+            <!-- Resources dropdown -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center justify-content-between sidebar-toggle py-1 px-2"
+                 data-toggle="collapse" href="#assetResources" role="button" aria-expanded="false" aria-controls="assetResources">
+                <span>Resources</span>
+                <span class="caret small"></span>
+              </a>
+              <div class="collapse" id="assetResources">
+                <ul class="nav flex-column pl-3">
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Equipment</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Maintenance Records</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Utilization Metrics</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Downtime Tracking</a></li>
+                </ul>
+              </div>
+            </li>
+            
+            <!-- Optimizer -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="#">
+                <span>Optimizer</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Yard Congestion Management -->
+        <a class="d-flex align-items-center justify-content-between sidebar-toggle py-2 px-2"
+           data-toggle="collapse" href="#yardOptimization" role="button" aria-expanded="false" aria-controls="yardOptimization">
+          <span><i class="fas fa-warehouse mr-2"></i> Yard Congestion Management</span>
+          <span class="caret small"></span>
+        </a>
+        
+        <div class="collapse" id="yardOptimization" data-parent="">
+          <ul class="nav flex-column pl-3">
+            <!-- Resources dropdown -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center justify-content-between sidebar-toggle py-1 px-2"
+                 data-toggle="collapse" href="#yardResources" role="button" aria-expanded="false" aria-controls="yardResources">
+                <span>Resources</span>
+                <span class="caret small"></span>
+              </a>
+              <div class="collapse" id="yardResources">
+                <ul class="nav flex-column pl-3">
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Yard Layout</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Vehicle Tracking</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Congestion Data</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Parking Allocation</a></li>
+                </ul>
+              </div>
+            </li>
+            
+            <!-- Optimizer -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="#">
+                <span>Optimizer</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Maintenance Slot Optimization -->
+        <a class="d-flex align-items-center justify-content-between sidebar-toggle py-2 px-2"
+           data-toggle="collapse" href="#maintenanceOptimization" role="button" aria-expanded="false" aria-controls="maintenanceOptimization">
+          <span><i class="fas fa-wrench mr-2"></i> Maintenance Slot Optimization</span>
+          <span class="caret small"></span>
+        </a>
+        
+        <div class="collapse" id="maintenanceOptimization" data-parent="">
+          <ul class="nav flex-column pl-3">
+            <!-- Resources dropdown -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center justify-content-between sidebar-toggle py-1 px-2"
+                 data-toggle="collapse" href="#maintenanceResources" role="button" aria-expanded="false" aria-controls="maintenanceResources">
+                <span>Resources</span>
+                <span class="caret small"></span>
+              </a>
+              <div class="collapse" id="maintenanceResources">
+                <ul class="nav flex-column pl-3">
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Maintenance Schedule</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Technician Availability</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Parts Inventory</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Service Bays</a></li>
+                </ul>
+              </div>
+            </li>
+            
+            <!-- Optimizer -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="#">
+                <span>Optimizer</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Security Route Optimization -->
+        <a class="d-flex align-items-center justify-content-between sidebar-toggle py-2 px-2"
+           data-toggle="collapse" href="#securityOptimization" role="button" aria-expanded="false" aria-controls="securityOptimization">
+          <span><i class="fas fa-shield-alt mr-2"></i> Security Route Optimization</span>
+          <span class="caret small"></span>
+        </a>
+        
+        <div class="collapse" id="securityOptimization" data-parent="">
+          <ul class="nav flex-column pl-3">
+            <!-- Resources dropdown -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center justify-content-between sidebar-toggle py-1 px-2"
+                 data-toggle="collapse" href="#securityResources" role="button" aria-expanded="false" aria-controls="securityResources">
+                <span>Resources</span>
+                <span class="caret small"></span>
+              </a>
+              <div class="collapse" id="securityResources">
+                <ul class="nav flex-column pl-3">
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Security Personnel</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Patrol Routes</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Incident Reports</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Surveillance Points</a></li>
+                </ul>
+              </div>
+            </li>
+            
+            <!-- Optimizer -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="#">
+                <span>Optimizer</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Turnaround Time Reduction -->
+        <a class="d-flex align-items-center justify-content-between sidebar-toggle py-2 px-2"
+           data-toggle="collapse" href="#turnaroundOptimization" role="button" aria-expanded="false" aria-controls="turnaroundOptimization">
+          <span><i class="fas fa-clock mr-2"></i> Turnaround Time Reduction</span>
+          <span class="caret small"></span>
+        </a>
+        
+        <div class="collapse" id="turnaroundOptimization" data-parent="">
+          <ul class="nav flex-column pl-3">
+            <!-- Resources dropdown -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center justify-content-between sidebar-toggle py-1 px-2"
+                 data-toggle="collapse" href="#turnaroundResources" role="button" aria-expanded="false" aria-controls="turnaroundResources">
+                <span>Resources</span>
+                <span class="caret small"></span>
+              </a>
+              <div class="collapse" id="turnaroundResources">
+                <ul class="nav flex-column pl-3">
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Process Steps</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Time Tracking</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Bottleneck Analysis</a></li>
+                  <li class="nav-item"><a class="nav-link py-1" href="#">Efficiency Metrics</a></li>
+                </ul>
+              </div>
+            </li>
+            
+            <!-- Optimizer -->
+            <li class="nav-item">
+              <a class="d-flex align-items-center sidebar-toggle py-1 px-2" href="#">
+                <span>Optimizer</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      
+      </nav>
+
+      <div class="mt-auto p-3 border-top">
+        <!-- Keep your footer as footer -->
+        <div class="small text-muted">© {{ 2025 }}</div>
+      </div>
+    </aside>
+
+    <!-- Right content panel -->
+    <main id="content" class="admin-content flex-grow-1">
+      <div class="container-fluid py-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span>&times;</span></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <!-- Backdrop for offcanvas on small screens -->
+  <div class="sidebar-backdrop"></div>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+  <!-- Your app JS -->
+  <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+</body>
+</html>

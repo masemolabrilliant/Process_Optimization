@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+<h1 class="mb-4">Edit Segment</h1>
+
+<form method="post" class="card">
+  <div class="card-body">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <label class="form-label">Origin node</label>
+        <select name="origin_node" class="form-select " required>
+          {% for n in nodes %}
+          <option value="{{ n.node_id }}" {% if n.node_id == seg.origin_node %}selected{% endif %}>
+            {{ n.name }} ({{ n.node_id }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Destination node</label>
+        <select name="destination_node" class="form-select" required>
+          {% for n in nodes %}
+          <option value="{{ n.node_id }}" {% if n.node_id == seg.destination_node %}selected{% endif %}>
+            {{ n.name }} ({{ n.node_id }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Distance (km)</label>
+        <input name="distance_km" type="number" step="0.1" class="form-control" value="{{ seg.distance_km or '' }}" placeholder="e.g. 12.5">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Speed limit (kph)</label>
+        <input name="speed_limit_kph" type="number" step="1" class="form-control" value="{{ seg.speed_limit_kph or '' }}" placeholder="e.g. 80">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Track type</label>
+        <select name="track_type" class="form-select" required>
+          {% for opt in ['single','double','siding'] %}
+          <option value="{{ opt }}" {% if seg.track_type == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Electrification</label>
+        <select name="electrification_type" class="form-select" required>
+          {% for opt in ['diesel','3kV_DC','25kV_AC'] %}
+          <option value="{{ opt }}" {% if seg.electrification_type == opt %}selected{% endif %}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Gradient (%)</label>
+        <input name="gradient_pct" type="number" step="0.01" class="form-control" value="{{ seg.gradient_pct or '' }}" placeholder="e.g. 1.25">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Axle load limit (t)</label>
+        <input name="axle_load_limit_tons" type="number" step="0.1" class="form-control" value="{{ seg.axle_load_limit_tons or '' }}" placeholder="e.g. 20">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Headway (min)</label>
+        <input name="headway_min" type="number" step="0.1" class="form-control" value="{{ seg.headway_min or '' }}" placeholder="e.g. 8">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Siding capacity (wagons)</label>
+        <input name="siding_capacity" type="number" step="1" class="form-control" value="{{ seg.siding_capacity or '' }}" placeholder="e.g. 24">
+      </div>
+
+      <div class="col-md-12">
+        <label class="form-label">Access charge (R/km)</label>
+        <input name="access_charge_per_km" type="number" step="0.01" class="form-control" value="{{ seg.access_charge_per_km or '' }}" placeholder="e.g. 2.75">
+      </div>
+
+      <div class="col-md-6">
+        <div class="form-check mt-2">
+          <input class="form-check-input" type="checkbox" name="passing_loop" id="chk_passing" {% if seg.passing_loop %}checked{% endif %}>
+          <label class="form-check-label" for="chk_passing">Passing loop?</label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-check mt-2">
+          <input class="form-check-input" type="checkbox" name="disruption_flag" id="chk_disrupt" {% if seg.disruption_flag %}checked{% endif %}>
+          <label class="form-check-label" for="chk_disrupt">Disruption flag?</label>
+        </div>
+      </div>
+    </div>
+
+    <hr class="my-4">
+
+    <!-- Availability windows card -->
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="fw-semibold">Availability windows</div>
+          <button type="button" id="btn-add-window" class="btn btn-outline-secondary btn-sm">+ Add window</button>
+        </div>
+
+        <div id="avail-rows" class="vstack gap-2"></div>
+        <div class="form-text">Use these to block the segment during maintenance/incidents, etc.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-footer d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('route_segments_list') }}">Cancel</a>
+  </div>
+</form>
+
+<script>
+(function() {
+  const rows = document.getElementById('avail-rows');
+  const addBtn = document.getElementById('btn-add-window');
+
+  function addRow(start='', end='', reason='') {
+    const wrap = document.createElement('div');
+    wrap.className = 'row g-2 align-items-end';
+    wrap.innerHTML = `
+      <div class="col-md-4">
+        <label class="form-label">Start</label>
+        <input type="datetime-local" name="avail_start[]" class="form-control" value="${start}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">End</label>
+        <input type="datetime-local" name="avail_end[]" class="form-control" value="${end}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Reason</label>
+        <input type="text" name="avail_reason[]" class="form-control" placeholder="e.g. maintenance" value="${reason}">
+      </div>
+      <div class="col-md-1 d-grid">
+        <button class="btn btn-outline-danger" type="button">Remove</button>
+      </div>`;
+    wrap.querySelector('button').addEventListener('click', () => wrap.remove());
+    rows.appendChild(wrap);
+  }
+
+  // Preload current windows (server sends `current_avail`)
+  {% for w in current_avail or [] %}
+    addRow(
+      "{{ w.start_ts.strftime('%Y-%m-%dT%H:%M') }}",
+      "{{ w.end_ts.strftime('%Y-%m-%dT%H:%M') }}",
+      "{{ (w.reason or '')|e }}"
+    );
+  {% endfor %}
+
+  addBtn.addEventListener('click', () => addRow());
+})();
+</script>
+
+</div>
+{% endblock %}

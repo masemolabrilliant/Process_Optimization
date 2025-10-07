@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Add Cargo</h2>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} py-1 my-1">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('route_cargo_add') }}">
+    <!-- Cargo details -->
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="cargo_type">Cargo type</label>
+        <input type="text" class="form-control" id="cargo_type" name="cargo_type"
+               placeholder="e.g. Coal, Containers" value="{{ form.cargo_type if form else '' }}">
+      </div>
+      <div class="form-group col-md-4">
+        <label for="cargo_weight_tons">Weight (tons)</label>
+        <input type="number" step="0.01" class="form-control" id="cargo_weight_tons" name="cargo_weight_tons"
+               placeholder="e.g. 1500" value="{{ form.cargo_weight_tons if form else '' }}">
+      </div>
+      <div class="form-group col-md-4">
+        <label for="wagons_required">Wagons required</label>
+        <input type="number" class="form-control" id="wagons_required" name="wagons_required"
+               placeholder="e.g. 25" value="{{ form.wagons_required if form else '' }}">
+      </div>
+    </div>
+
+    <!-- Route -->
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label for="origin_node">Origin</label>
+        <select class="form-control" id="origin_node" name="origin_node" required>
+          <option value="">Select origin…</option>
+          {% for n in nodes %}
+            <option value="{{ n.node_id }}"
+              {% if form and form.origin_node == n.node_id %}selected{% endif %}>
+              {{ n.node_id }} — {{ n.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="destination_node">Destination</label>
+        <select class="form-control" id="destination_node" name="destination_node" required>
+          <option value="">Select destination…</option>
+          {% for n in nodes %}
+            <option value="{{ n.node_id }}"
+              {% if form and form.destination_node == n.node_id %}selected{% endif %}>
+              {{ n.node_id }} — {{ n.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Timing -->
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label for="ready_time">Ready time</label>
+        <input type="datetime-local" class="form-control" id="ready_time" name="ready_time"
+               value="{{ form.ready_time if form else '' }}">
+      </div>
+      <div class="form-group col-md-6">
+        <label for="due_time">Due time</label>
+        <input type="datetime-local" class="form-control" id="due_time" name="due_time"
+               value="{{ form.due_time if form else '' }}">
+      </div>
+    </div>
+
+    <!-- Constraints -->
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="priority_level">Priority</label>
+        <select class="form-control" id="priority_level" name="priority_level">
+          <option value="high"   {% if form and form.priority_level=='high' %}selected{% endif %}>high</option>
+          <option value="medium" {% if not form or form.priority_level=='medium' %}selected{% endif %}>medium</option>
+          <option value="low"    {% if form and form.priority_level=='low' %}selected{% endif %}>low</option>
+        </select>
+      </div>
+      <div class="form-group col-md-4">
+        <label for="late_penalty_per_hr">Late penalty (R/hr)</label>
+        <input type="number" step="0.01" class="form-control" id="late_penalty_per_hr" name="late_penalty_per_hr"
+               placeholder="e.g. 250.00" value="{{ form.late_penalty_per_hr if form else '' }}">
+      </div>
+      <div class="form-group col-md-4 d-flex align-items-center">
+        <div class="form-check mt-4">
+          <input class="form-check-input" type="checkbox" id="must_use_electric" name="must_use_electric" value="1"
+            {% if form and form.must_use_electric %}checked{% endif %}>
+          <label class="form-check-label" for="must_use_electric">Must use electric</label>
+        </div>
+      </div>
+    </div>
+
+    <a href="{{ url_for('route_cargo_list') }}" class="btn btn-light">Cancel</a>
+    <button class="btn btn-primary">Save</button>
+  </form>
+</div>
+{% endblock %}

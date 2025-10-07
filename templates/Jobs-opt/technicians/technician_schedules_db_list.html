@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Technician Schedules — {{ run.optimizer_code }}</h2>
+  <a class="btn btn-outline-secondary"
+     href="{{ url_for('jobs_schedule', run_id=run.id) }}">
+     Back to Schedule
+  </a>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Technician</th>
+        <th>Jobs Assigned</th>
+        <th>Days</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.name }} <small class="text-muted">({{ r.tech_id }})</small></td>
+        <td>{{ r.count }}</td>
+        <td>{{ r.days|join(', ') }}</td>
+        <td class="text-end">
+          <a class="btn btn-primary btn-sm"
+             href="{{ url_for('jobs_schedule_tech', run_id=run.id, tech_id=r.tech_id) }}">
+             View
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

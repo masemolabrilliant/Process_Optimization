@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-3">Route Optimization — Results</h1>
+
+<div class="d-flex gap-2 mb-3">
+  <a href="{{ url_for('optimize_route') }}" class="btn btn-outline-secondary">← Run again</a>
+  <a href="{{ url_for('route_results_latest') }}" class="btn btn-outline-info">Refresh</a>
+</div>
+
+<!-- Constraints used -->
+{% if constraints %}
+<div class="card mb-4">
+  <div class="card-header fw-semibold">Constraint Set</div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <tbody>
+        <tr>
+          <th class="w-25">Horizon start</th>
+          <td>{{ constraints.t_start or '—' }}</td>
+        </tr>
+        <tr>
+          <th>Horizon end</th>
+          <td>{{ constraints.t_end or '—' }}</td>
+        </tr>
+        <tr>
+          <th>Workday start</th>
+          <td>{{ constraints.workday_start or '—' }}</td>
+        </tr>
+        <tr>
+          <th>Workday end</th>
+          <td>{{ constraints.workday_end or '—' }}</td>
+        </tr>
+        <tr>
+          <th>Corridor scope</th>
+          <td>{{ constraints.corridor_code or 'All corridors' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Optimizer runs -->
+{% if results and results|length > 0 %}
+<div class="card">
+  <div class="card-header fw-semibold">Optimizers (Constraint Set #{{ cs_id }})</div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Algorithm</th>
+          <th>Runtime (s)</th>
+          <th>Scheduled</th>
+          <th>Unscheduled</th>
+          <th>Makespan (h)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in results %}
+        <tr>
+          <td>{{ r.algorithm }}</td>
+          <td>{{ "%.2f"|format(r.runtime_sec) }}</td>
+          <td>{{ r.scheduled }}</td>
+          <td>{{ r.unscheduled }}</td>
+          <td>{{ r.makespan_hours if r.makespan_hours is not none else '—' }}</td>
+          <td class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('route_report', run_id=r.id) }}">Report</a>
+            <a class="btn btn-sm btn-outline-success" href="{{ url_for('route_schedule', run_id=r.id) }}">View</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+  <p class="text-muted">No runs recorded for this constraint set.</p>
+{% endif %}
+{% endblock %}

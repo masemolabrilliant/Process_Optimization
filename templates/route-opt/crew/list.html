@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex align-items-center justify-content-between">
+    <h2 class="mb-0">Crew</h2>
+    <a href="{{ url_for('route_crew_add') }}" class="btn btn-primary">Add Crew</a>
+  </div>
+  <hr>
+
+
+
+  <table class="table table-striped">
+    <thead class="thead-dark">
+      <tr>
+        <th style="width:10%">Crew ID</th>
+        <th style="width:18%">Base Depot</th>
+        <th style="width:10%">Max Shift (h)</th>
+        <th style="width:10%">Rest (h)</th>
+        <th style="width:17%">Qualified Loco Types</th>
+        <th style="width:20%">Qualified Route Sections</th>
+        <th style="width:15%">Availability</th>
+        <th style="width:10%">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for c in crew %}
+      <tr>
+        <td class="text-monospace">{{ c.crew_id }}</td>
+        <td>
+          {% set depot_name = nodes_map.get(c.crew_base_depot, '') %}
+          {{ depot_name or '—' }}{% if c.crew_base_depot %} <small class="text-muted">({{ c.crew_base_depot }})</small>{% endif %}
+        </td>
+        <td>{{ c.max_shift_hours }}</td>
+        <td>{{ c.mandatory_rest_hours }}</td>
+        <td>
+          {% set lt = quals[c.crew_id].loco_types %}
+          {{ lt|join(', ') if lt else '—' }}
+        </td>
+        <td class="text-truncate" style="max-width:280px">
+          {% set segs = quals[c.crew_id].segments %}
+          {{ segs|join(', ') if segs else '—' }}
+        </td>
+        <td class="text-truncate" style="max-width:220px">
+          {% if avail[c.crew_id] %}
+            {{ avail[c.crew_id] }}
+          {% else %}
+            —
+          {% endif %}
+        </td>
+        <td class="text-nowrap">
+          <a class="btn btn-sm btn-warning" href="{{ url_for('route_crew_edit', crew_id=c.crew_id) }}">Edit</a>
+          <form method="post" action="{{ url_for('route_crew_delete', crew_id=c.crew_id) }}" class="d-inline" onsubmit="return confirm('Delete this crew?');">
+            <button class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="text-center">No crew added yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

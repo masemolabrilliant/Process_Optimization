@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Schedule — {{ run.optimizer_code }}</h2>
+  <a class="btn btn-outline-secondary"
+     href="{{ url_for('jobs_schedule_tech_list', run_id=run.id) }}">
+     Technician Schedules
+  </a>
+</div>
+
+{% if grouped_days and grouped_days|length %}
+  {% for day, items in grouped_days %}
+    <div class="mt-4">
+      <h4>Day {{ loop.index }} / {{ day }}</h4>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped">
+          <thead>
+            <tr>
+              <th>Job / Equipment</th>
+              <th>Start</th>
+              <th>End</th>
+              <th>Assigned Technicians</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in items %}
+            <tr>
+              <td>
+                <strong>{{ a.job_id }}</strong><br>
+                <small class="text-muted">{{ a.equipment_id }}</small>
+              </td>
+              <td>{{ a.start_ts.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>{{ a.end_ts.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>
+                {{ a.technicians|map(attribute='technician_id')|list|join(', ') or '—' }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-info">No assignments in this run.</div>
+{% endif %}
+
+<div class="mt-4">
+  <a class="btn btn-secondary" href="{{ url_for('jobs_results', cs_id=run.constraint_set_id) }}">
+    Back to Results
+  </a>
+</div>
+{% endblock %}

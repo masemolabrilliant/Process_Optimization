@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Add Node{% endblock %}
+{% block content %}
+<div class="container mt-4">
+<h2 class="mb-4">Add Node</h2>
+
+<form method="post" class="row g-4">
+  <div class="col-md-6">
+    <label class="form-label">Name</label>
+    <input name="name" class="form-control" placeholder="e.g. Polokwane Yard" required>
+  </div>
+
+  <div class="col-md-2 d-flex align-items-end">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="is_depot" name="is_depot">
+      <label class="form-check-label" for="is_depot">Depot</label>
+    </div>
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="has_refuel" name="has_refuel">
+      <label class="form-check-label" for="has_refuel">Refuel</label>
+    </div>
+  </div>
+  <div class="col-md-2 d-flex align-items-end">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="is_crew_change" name="is_crew_change">
+      <label class="form-check-label" for="is_crew_change">Crew change</label>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <hr class="mt-2 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <label class="form-label mb-0">Unavailability windows (optional)</label>
+      <button type="button" class="btn btn-sm btn-outline-primary" id="btn-add-window">+ Add window</button>
+    </div>
+
+    <div id="windows"></div>
+    <div class="form-text">Use these to block the node (depot/platform) for maintenance, incidents, etc.</div>
+  </div>
+
+  <div class="col-12">
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('route_nodes_list') }}">Cancel</a>
+  </div>
+</form>
+
+<template id="tpl-window">
+  <div class="card mb-2 window-row">
+    <div class="card-body row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Start</label>
+        <input type="datetime-local" class="form-control" name="avail_start_ts[]" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">End</label>
+        <input type="datetime-local" class="form-control" name="avail_end_ts[]" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Reason (optional)</label>
+        <input type="text" class="form-control" name="avail_reason[]" placeholder="e.g. maintenance">
+      </div>
+      <div class="col-md-1 text-end">
+        <button type="button" class="btn btn-outline-danger" onclick="this.closest('.window-row').remove()">Remove</button>
+      </div>
+    </div>
+  </div>
+</template>
+</div>
+<script>
+  document.getElementById('btn-add-window').addEventListener('click', () => {
+    const tpl = document.getElementById('tpl-window').content.cloneNode(true);
+    document.getElementById('windows').appendChild(tpl);
+  });
+</script>
+{% endblock %}

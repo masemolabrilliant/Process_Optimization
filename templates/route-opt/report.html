@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-1">Run Report — {{ run.optimizer_code }}</h2>
+<p class="text-muted">
+  Constraint Set #{{ run.constraint_set_id }} • started {{ run.started_at or "—" }}
+</p>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h4>Unscheduled Cargo</h4>
+    {% if unscheduled and unscheduled|length %}
+      <table class="table table-sm table-striped align-middle">
+        <thead><tr><th>Cargo</th><th>Reasons</th></tr></thead>
+        <tbody>
+        {% for u in unscheduled %}
+          <tr>
+            <td>{{ u.cargo_id }}</td>
+            <td>
+              <ul class="mb-0 ps-3">
+                {% for r in u.reasons %}
+                  <li>{{ r }}</li>
+                {% endfor %}
+              </ul>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="alert alert-success">All cargo were scheduled.</div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <h4>Reason Summary</h4>
+    {% if reason_counts and reason_counts|length %}
+      <table class="table table-sm table-hover">
+        <thead><tr><th>Reason</th><th class="text-end">Count</th></tr></thead>
+        <tbody>
+          {% for item in reason_counts %}
+          <tr>
+            <td>{{ item.reason }}</td>
+            <td class="text-end">{{ item.count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="alert alert-info">No unscheduled reasons recorded.</div>
+    {% endif %}
+  </div>
+</div>
+
+<a class="btn btn-secondary mt-3" href="{{ url_for('route_results', cs_id=run.constraint_set_id) }}">Back to results</a>
+{% endblock %}

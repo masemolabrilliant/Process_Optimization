@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h1 class="mb-4">Add Technician</h1>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <!-- Technician basics (keep these as-is) -->
+    <div class="form-group">
+      {{ form.tech_id.label(class="font-weight-bold") }}
+      {{ form.tech_id(class="form-control", placeholder="e.g. T001") }}
+      {% for err in form.tech_id.errors %}<small class="text-danger">{{ err }}</small>{% endfor %}
+    </div>
+
+    <div class="form-group">
+      {{ form.name.label(class="font-weight-bold") }}
+      {{ form.name(class="form-control", placeholder="Full name") }}
+      {% for err in form.name.errors %}<small class="text-danger">{{ err }}</small>{% endfor %}
+    </div>
+
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        {{ form.email.label(class="font-weight-bold") }}
+        {{ form.email(class="form-control", placeholder="name@example.com") }}
+        {% for err in form.email.errors %}<small class="text-danger">{{ err }}</small>{% endfor %}
+      </div>
+      <div class="form-group col-md-6">
+        {{ form.phone_number.label(class="font-weight-bold") }}
+        {{ form.phone_number(class="form-control", placeholder="+27 82 123 4567") }}
+        {% for err in form.phone_number.errors %}<small class="text-danger">{{ err }}</small>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        {{ form.hourly_rate.label(class="font-weight-bold") }}
+        {{ form.hourly_rate(class="form-control", placeholder="e.g. 350.00") }}
+        {% for err in form.hourly_rate.errors %}<small class="text-danger">{{ err }}</small>{% endfor %}
+      </div>
+      <div class="form-group col-md-6">
+        {{ form.skills.label(class="font-weight-bold") }}
+        {{ form.skills(class="form-control", multiple=True) }}
+        <small class="form-text text-muted">Hold Ctrl/Cmd to select multiple skills.</small>
+        {% for err in form.skills.errors %}<small class="text-danger">{{ err }}</small>{% endfor %}
+      </div>
+    </div>
+
+    <hr class="my-4">
+
+    <!-- ========== Availability (NEW) ========== -->
+    <h5 class="mb-3">Availability</h5>
+
+    <div id="availability-list">
+      {% for slot in form.availability %}
+     <div class="form-row availability-row align-items-end mb-2" data-index="{{ loop.index0 }}">
+  <div class="form-group col-md-4">
+    {{ slot.weekday.label(class="font-weight-bold") }}
+    {{ slot.weekday(class="form-control") }}
+    {% for err in slot.weekday.errors %}<small class="text-danger">{{ err }}</small>{% endfor %}
+  </div>
+  <div class="form-group col-md-4">
+    {{ slot.start_time.label(class="font-weight-bold") }}
+    {{ slot.start_time(class="form-control") }}
+    {% for err in slot.start_time.errors %}<small class="text-danger">{{ err }}</small>{% endfor %}
+  </div>
+  <div class="form-group col-md-4">
+    {{ slot.end_time.label(class="font-weight-bold") }}
+    {{ slot.end_time(class="form-control") }}
+    {% for err in slot.end_time.errors %}<small class="text-danger">{{ err }}</small>{% endfor %}
+  </div>
+  <div class="col-12">
+    <button type="button" class="btn btn-sm btn-outline-danger remove-row">Remove</button>
+  </div>
+</div>
+
+      {% endfor %}
+    </div>
+
+    <!-- WTForms FieldList tracker -->
+    <input type="hidden" id="availability-len" name="availability-__len__" value="{{ form.availability|length }}">
+
+    <button type="button" id="add-row" class="btn btn-sm btn-outline-secondary">Add availability slot</button>
+
+    <div class="mt-4">
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('view_technicians') }}" class="btn btn-secondary ml-2">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  const list = document.getElementById('availability-list');
+  const lenInput = document.getElementById('availability-len');
+  const weekdayChoices = {{ weekday_choices|tojson }};
+
+
+  document.getElementById('add-row').addEventListener('click', function() {
+    const index = parseInt(lenInput.value || '0', 10);
+    const weekdayOptions = weekdayChoices.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
+
+    const row = document.createElement('div');
+    row.className = 'form-row availability-row align-items-end mb-2';
+    row.setAttribute('data-index', index);
+   row.innerHTML = `
+  <div class="form-group col-md-4">
+    <label class="font-weight-bold">Weekday</label>
+    <select name="availability-${index}-weekday" class="form-control">
+      ${weekdayOptions}
+    </select>
+  </div>
+  <div class="form-group col-md-4">
+    <label class="font-weight-bold">Start Time</label>
+    <input type="time" name="availability-${index}-start_time" class="form-control">
+  </div>
+  <div class="form-group col-md-4">
+    <label class="font-weight-bold">End Time</label>
+    <input type="time" name="availability-${index}-end_time" class="form-control">
+  </div>
+  <div class="col-12">
+    <button type="button" class="btn btn-sm btn-outline-danger remove-row">Remove</button>
+  </div>
+`;
+
+    list.appendChild(row);
+    lenInput.value = index + 1;
+  });
+
+  list.addEventListener('click', function(e) {
+    if (e.target && e.target.classList.contains('remove-row')) {
+      const row = e.target.closest('.availability-row');
+      row.remove();
+      // Note: we do not decrement __len__; on the server we ignore empty/missing rows
+    }
+  });
+})();
+</script>
+{% endblock %}

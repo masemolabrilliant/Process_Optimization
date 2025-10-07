@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Route Nodes{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Route Nodes</h2>
+  <a class="btn btn-primary" href="{{ url_for('route_nodes_add') }}">Add Node</a>
+</div>
+
+<table class="table table-hover align-middle">
+  <thead class="table-light">
+    <tr>
+      <th style="width:12%">Node ID</th>
+      <th style="width:24%">Name</th>
+      <th style="width:12%">Depot</th>
+      <th style="width:12%">Refuel</th>
+      <th style="width:14%">Crew change</th>
+      <th style="width:18%">Unavailability windows</th>
+      <th style="width:8%"></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for n in nodes %}
+    <tr>
+      <td class="text-muted fw-semibold">{{ n.node_id }}</td>
+      <td>{{ n.name }}</td>
+      <td>{{ 'Yes' if n.is_depot else 'No' }}</td>
+      <td>{{ 'Yes' if n.has_refuel else 'No' }}</td>
+      <td>{{ 'Yes' if n.is_crew_change else 'No' }}</td>
+      <td>
+        {% set cnt = avail_counts.get(n.node_id, 0) %}
+        {% if cnt == 0 %}
+          <span class="text-muted">none</span>
+        {% else %}
+          <span class="badge bg-secondary me-1">{{ cnt }}</span>
+          <span class="text-muted">{{ avail_map.get(n.node_id) }}</span>
+        {% endif %}
+      </td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('route_nodes_edit', node_id=n.node_id) }}">Edit</a>
+        <form action="{{ url_for('route_nodes_delete', node_id=n.node_id) }}" method="post" class="d-inline"
+              onsubmit="return confirm('Delete node {{ n.node_id }}? This also deletes its windows.');">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

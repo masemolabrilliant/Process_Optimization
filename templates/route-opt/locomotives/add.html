@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex align-items-center justify-content-between">
+    <h2 class="mb-0">Add Locomotive</h2>
+    <a href="{{ url_for('route_locomotives_list') }}" class="btn btn-secondary">Back</a>
+  </div>
+  <hr>
+
+  <form method="POST" novalidate>
+    <!-- ===== Identity & status ===== -->
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label class="font-weight-bold">Type</label>
+        <select name="type" class="form-control" required>
+          {% set _type = (form.type if form else '') %}
+          {% for opt in ['diesel','3kV_DC','25kV_AC'] %}
+            <option value="{{ opt }}" {{ 'selected' if _type==opt else '' }}>{{ opt }}</option>
+          {% endfor %}
+        </select>
+        <small class="text-muted">Power system</small>
+      </div>
+      <div class="form-group col-md-4">
+        <label class="font-weight-bold">Availability</label>
+        {% set _st = (form.availability_status if form else 'available') %}
+        <select name="availability_status" class="form-control">
+          {% for s in ['available','maintenance','out_of_service'] %}
+          <option value="{{ s }}" {{ 'selected' if _st==s else '' }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <small class="text-muted">Operational state</small>
+      </div>
+      <div class="form-group col-md-4">
+        <label class="font-weight-bold">Home Depot</label>
+        <select name="home_depot" class="form-control">
+          <option value="">— Select depot (optional) —</option>
+          {% set _hd = (form.home_depot if form else '') %}
+          {% for n in nodes %}
+          <option value="{{ n.node_id }}" {{ 'selected' if _hd==n.node_id else '' }}>{{ n.node_id }} — {{ n.name }}</option>
+          {% endfor %}
+        </select>
+        <small class="text-muted">Where it is based</small>
+      </div>
+    </div>
+
+    <!-- ===== Crew constraints ===== -->
+    <div class="form-row">
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Min Crew</label>
+        <input type="number" min="1" step="1" name="min_required_crew"
+               class="form-control" value="{{ form.min_required_crew if form else 1 }}" placeholder="e.g. 1">
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Max Crew</label>
+        <input type="number" min="1" step="1" name="max_crew_allowed"
+               class="form-control" value="{{ form.max_crew_allowed if form else 2 }}" placeholder="e.g. 2">
+      </div>
+
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Current Location</label>
+        <select name="current_location" class="form-control">
+          <option value="">— Select node (optional) —</option>
+          {% set _cl = (form.current_location if form else '') %}
+          {% for n in nodes %}
+          <option value="{{ n.node_id }}" {{ 'selected' if _cl==n.node_id else '' }}>{{ n.node_id }} — {{ n.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Maintenance Interval (km)</label>
+        <input type="number" min="0" step="1" name="maintenance_interval_km" class="form-control"
+               value="{{ form.maintenance_interval_km if form else '' }}" placeholder="e.g. 10000">
+      </div>
+    </div>
+
+    <!-- ===== Capacity & limits ===== -->
+    <div class="form-row">
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Haulage Capacity (tons)</label>
+        <input type="number" step="0.1" name="haulage_capacity_tons" class="form-control"
+               value="{{ form.haulage_capacity_tons if form else '' }}" placeholder="e.g. 3000">
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Max Wagons</label>
+        <input type="number" step="1" min="0" name="max_wagons" class="form-control"
+               value="{{ form.max_wagons if form else '' }}" placeholder="e.g. 100">
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Grade Limit (%)</label>
+        <input type="number" step="0.1" name="grade_limit_pct" class="form-control"
+               value="{{ form.grade_limit_pct if form else '' }}" placeholder="e.g. 2.0">
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Range (km)</label>
+        <input type="number" step="1" min="0" name="range_km" class="form-control"
+               value="{{ form.range_km if form else '' }}" placeholder="e.g. 800">
+      </div>
+    </div>
+
+    <!-- ===== Costs & consumption ===== -->
+    <div class="form-row">
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Fuel (L/km)</label>
+        <input type="number" step="0.01" min="0" name="fuel_per_km" class="form-control"
+               value="{{ form.fuel_per_km if form else '' }}" placeholder="e.g. 3.2">
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Energy (kWh/km)</label>
+        <input type="number" step="0.01" min="0" name="energy_per_km" class="form-control"
+               value="{{ form.energy_per_km if form else '' }}" placeholder="e.g. 14.5">
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Operating Cost (R/km)</label>
+        <input type="number" step="0.01" min="0" name="operating_cost_per_km" class="form-control"
+               value="{{ form.operating_cost_per_km if form else '' }}" placeholder="e.g. 45.00">
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Crew Cost (R/hr)</label>
+        <input type="number" step="0.01" min="0" name="crew_cost_per_hr" class="form-control"
+               value="{{ form.crew_cost_per_hr if form else '' }}" placeholder="e.g. 600.00">
+      </div>
+    </div>
+
+    <!-- ===== (Optional) Maintenance windows — only used if your route saves them on add ===== -->
+    <div class="mt-3" id="maint-wrapper">
+      <div class="d-flex justify-content-between align-items-center">
+        <label class="font-weight-bold mb-0">Maintenance windows (optional)</label>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="add-maint">Add window</button>
+      </div>
+      <div id="maint-list" class="mt-2">
+        <!-- rows injected by JS -->
+      </div>
+      <small class="text-muted">Times use local timezone (HTML <code>datetime-local</code>).</small>
+    </div>
+
+    <div class="mt-4">
+      <button class="btn btn-primary">Save Locomotive</button>
+      <a href="{{ url_for('route_locomotives_list') }}" class="btn btn-light ml-2">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+// dynamic maintenance rows (only matters if your app handles them in the add route)
+(function(){
+  const list = document.getElementById('maint-list');
+  const addBtn = document.getElementById('add-maint');
+
+  function rowTemplate(i){
+    return `
+      <div class="form-row align-items-end maint-row mb-2" data-index="${i}">
+        <div class="form-group col-md-5">
+          <label>Start</label>
+          <input type="datetime-local" name="maint_start_ts[]" class="form-control">
+        </div>
+        <div class="form-group col-md-5">
+          <label>End</label>
+          <input type="datetime-local" name="maint_end_ts[]" class="form-control">
+        </div>
+        <div class="form-group col-md-2">
+          <label>Reason</label>
+          <input type="text" name="maint_reason[]" class="form-control" placeholder="optional">
+        </div>
+      </div>`;
+  }
+
+  addBtn && addBtn.addEventListener('click', function(){
+    const i = list.children.length;
+    list.insertAdjacentHTML('beforeend', rowTemplate(i));
+  });
+})();
+</script>
+{% endblock %}

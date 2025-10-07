@@ -1,0 +1,6 @@
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+psycopg[binary]==3.2.10   # or psycopg2-binary==2.9.9 if you prefer v2
+python-dotenv==1.0.1
+Flask-WTF
+WTForms

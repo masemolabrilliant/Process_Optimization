@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .day-block { margin-bottom: 2rem; }
+  .job-row { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr 2fr; gap: 8px; padding: 6px 0; }
+  .job-header { font-weight: 600; border-bottom: 1px solid #e9ecef; padding-bottom: 6px; margin-bottom: 8px; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">
+    {{ tech and tech.name or tech_id }} — {{ run.optimizer_code }}
+  </h2>
+  <a class="btn btn-outline-secondary"
+     href="{{ url_for('jobs_schedule_tech_list', run_id=run.id) }}">
+     Back to Technician List
+  </a>
+</div>
+
+<div class="mb-3">
+  <div class="btn-group" role="group" aria-label="View mode">
+    <a class="btn btn{% if view_mode=='day' %}-primary{% else %}-outline-primary{% endif %}"
+       href="{{ url_for('jobs_schedule_tech', run_id=run.id, tech_id=tech_id) }}?view=day">
+       View by Day
+    </a>
+    <a class="btn btn{% if view_mode=='all' %}-primary{% else %}-outline-primary{% endif %}"
+       href="{{ url_for('jobs_schedule_tech', run_id=run.id, tech_id=tech_id) }}?view=all">
+       View All Jobs
+    </a>
+  </div>
+</div>
+
+{% if view_mode == 'day' %}
+  <form class="row g-2 mb-3" method="get" action="{{ url_for('jobs_schedule_tech', run_id=run.id, tech_id=tech_id) }}">
+    <input type="hidden" name="view" value="day">
+    <div class="col-auto">
+      <label class="col-form-label">Day</label>
+    </div>
+    <div class="col-auto">
+      <input class="form-control" type="date" name="day" value="{{ selected_day }}">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-primary" type="submit">View</button>
+    </div>
+  </form>
+
+{% if gantt_chart_day_json %}
+  <div id="gantt-day" class="mb-4" style="height:520px;"></div>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <script>
+    const graphDay = {{ gantt_chart_day_json | safe }};
+    Plotly.newPlot('gantt-day', graphDay.data, graphDay.layout, {responsive:true, displaylogo:false});
+  </script>
+{% endif %}
+
+
+  <div class="mb-4">
+    <h4>Assignments ({{ selected_day or '—' }})</h4>
+    {% if schedule_day %}
+      <div class="table-responsive">
+        <table class="table table-sm table-striped">
+          <thead><tr><th>Job</th><th>Equipment</th><th>Start</th><th>End</th></tr></thead>
+          <tbody>
+            {% for j in schedule_day %}
+              <tr>
+                <td>{{ j.job_id }}</td>
+                <td>{{ j.equipment_id }}</td>
+                <td>{{ j.scheduled_start_time }}</td>
+                <td>{{ j.scheduled_end_time }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted">No jobs.</p>
+    {% endif %}
+
+{% else %}
+  {% if gantt_chart_all_json %}
+  <div id="gantt-all" class="mb-4" style="height:520px;"></div>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <script>
+    const graphAll = {{ gantt_chart_all_json | safe }};
+    Plotly.newPlot('gantt-all', graphAll.data, graphAll.layout, {responsive:true, displaylogo:false});
+  </script>
+{% endif %}
+
+
+  {% if grouped_days and grouped_days|length > 0 %}
+    {% for day, items in grouped_days %}
+      <div class="day-block mt-2">
+        <h4>Day {{ loop.index }} / {{ day }}</h4>
+        <div class="job-header job-row">
+          <div>Job / Equipment</div>
+          <div>Start</div>
+          <div>End</div>
+          <div>Hours</div>
+        </div>
+        {% for a in items %}
+          <div class="job-row">
+            <div>
+              <strong>{{ a.job_id }}</strong><br>
+              <small class="text-muted">{{ a.equipment_id }}</small>
+            </div>
+            <div>{{ a.start_ts.strftime('%Y-%m-%d %H:%M') }}</div>
+            <div>{{ a.end_ts.strftime('%Y-%m-%d %H:%M') }}</div>
+            <div>{{ '%.2f'|format(a.duration_hours) }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endif %}
+
+{% endblock %}

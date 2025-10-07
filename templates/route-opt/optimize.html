@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+<h1 class="mb-3">Run Route Optimizers</h1>
+<p class="text-muted">Check the constraints you want to exclude from this optimization run.</p>
+
+<form method="post" class="row g-3">
+  <!-- Horizon & operating window -->
+  <div class="col-md-3">
+    <label class="form-label">Horizon start</label>
+    <input type="date" name="t_start" class="form-control" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Horizon end</label>
+    <input type="date" name="t_end" class="form-control" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Day start</label>
+    <input type="time" name="workday_start" class="form-control" value="06:00" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Day end</label>
+    <input type="time" name="workday_end" class="form-control" value="22:00" required>
+  </div>
+
+<div class="col-md-6 mb-3">
+  <label class="form-label">Corridor (optional)</label>
+  <select class="form-select" name="corridor_code">
+    <option value="">All corridors</option>
+    {% for c in corridors %}
+      <option value="{{ c.code }}"
+        {% if request.form.get('corridor_code') == c.code %}selected{% endif %}>
+        {{ c.code }} — {{ c.name }}
+      </option>
+    {% endfor %}
+  </select>
+  <div class="form-text">Scope the run to one corridor, or leave blank for network-wide.</div>
+</div>
+
+<div class="col-md-6 mb-3">
+  <label class="form-label d-block">Objective</label>
+  <div class="form-check form-check-inline">
+    <input class="form-check-input" type="radio" name="objective" value="time" checked>
+    <label class="form-check-label">Time (fastest)</label>
+  </div>
+  <div class="form-check form-check-inline">
+    <input class="form-check-input" type="radio" name="objective" value="cost">
+    <label class="form-check-label">Cost (cheapest)</label>
+  </div>
+  <div class="form-text">Time uses speed limits; Cost uses access charges + locomotive operating cost.</div>
+</div>
+
+
+
+
+
+  <!-- LEFT COLUMN -->
+  <div class="col-lg-6">
+    <!-- Network -->
+    <div class="card mt-3">
+      <div class="card-header fw-semibold">Network</div>
+      <div class="card-body">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="node_avail" name="ignore_node_unavailability">
+          <label class="form-check-label" for="node_avail">Node availability</label>
+          <small class="text-muted d-block">Skip node closure/availability windows.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="seg_avail" name="ignore_segment_unavailability">
+          <label class="form-check-label" for="seg_avail">Segment availability</label>
+          <small class="text-muted d-block">Skip segment closure/availability windows.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="electrification" name="ignore_electrification_match">
+          <label class="form-check-label" for="electrification">Electrification match</label>
+          <small class="text-muted d-block">Ignore loco–segment power compatibility.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="headway" name="ignore_single_track_headway">
+          <label class="form-check-label" for="headway">Headway / track capacity</label>
+          <small class="text-muted d-block">Ignore single-track & passing-loop limits.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="gradient_axle" name="ignore_gradient_axle_limits">
+          <label class="form-check-label" for="gradient_axle">Gradient / axle load</label>
+          <small class="text-muted d-block">Do not block on gradient or axle-load limits.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="siding_cap" name="ignore_siding_capacity">
+          <label class="form-check-label" for="siding_cap">Siding capacity</label>
+          <small class="text-muted d-block">Ignore siding capacity when waiting/overtaking.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="disruptions" name="ignore_disruptions">
+          <label class="form-check-label" for="disruptions">Disruption flags</label>
+          <small class="text-muted d-block">Ignore segment/node disruption flags.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cargo -->
+    <div class="card mt-3">
+      <div class="card-header fw-semibold">Cargo</div>
+      <div class="card-body">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="cargo_ready" name="ignore_cargo_ready_times">
+          <label class="form-check-label" for="cargo_ready">Ready time</label>
+          <small class="text-muted d-block">Allow departures before ready time.</small>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="cargo_due" name="ignore_cargo_due_times">
+          <label class="form-check-label" for="cargo_due">Due time</label>
+          <small class="text-muted d-block">Treat due time as soft (no hard lateness).</small>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="cargo_electric" name="ignore_cargo_electric_requirement">
+          <label class="form-check-label" for="cargo_electric">Electric requirement</label>
+          <small class="text-muted d-block">Ignore “must use electric” on cargo.</small>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="cargo_weight" name="ignore_cargo_weight_fit">
+          <label class="form-check-label" for="cargo_weight">Weight / wagons fit</label>
+          <small class="text-muted d-block">Ignore wagon count & weight fit on consist.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="col-lg-6">
+    <!-- Locomotives -->
+    <div class="card mt-3">
+      <div class="card-header fw-semibold">Locomotives</div>
+      <div class="card-body">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="loco_maint" name="ignore_loco_maintenance">
+          <label class="form-check-label" for="loco_maint">Maintenance windows</label>
+          <small class="text-muted d-block">Treat maintenance windows as available.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="loco_status" name="ignore_loco_status">
+          <label class="form-check-label" for="loco_status">Availability status</label>
+          <small class="text-muted d-block">Allow maintenance/out-of-service locos to run.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="loco_range" name="ignore_loco_range">
+          <label class="form-check-label" for="loco_range">Range / refuel</label>
+          <small class="text-muted d-block">Ignore range and refuel stop requirements.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="loco_capacity" name="ignore_loco_capacity">
+          <label class="form-check-label" for="loco_capacity">Haulage / wagons</label>
+          <small class="text-muted d-block">Ignore haulage capacity and max wagons.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="crew_per_loco" name="ignore_loco_crew_limits">
+          <label class="form-check-label" for="crew_per_loco">Crew per locomotive</label>
+          <small class="text-muted d-block">Ignore min/max crew per locomotive.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="home_depot" name="ignore_home_depot">
+          <label class="form-check-label" for="home_depot">Home depot start/end</label>
+          <small class="text-muted d-block">Allow start/end away from home depot.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crew -->
+    <div class="card mt-3">
+      <div class="card-header fw-semibold">Crew</div>
+      <div class="card-body">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="crew_avail" name="ignore_crew_availability">
+          <label class="form-check-label" for="crew_avail">Weekly availability</label>
+          <small class="text-muted d-block">Ignore crew weekly availability slots.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="shift_hours" name="ignore_crew_shift_limits">
+          <label class="form-check-label" for="shift_hours">Shift hours</label>
+          <small class="text-muted d-block">Ignore max shift length constraints.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="rest_hours" name="ignore_crew_rest_limits">
+          <label class="form-check-label" for="rest_hours">Rest requirements</label>
+          <small class="text-muted d-block">Ignore mandatory rest-hour gaps.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="crew_loco_qual" name="ignore_crew_loco_quals">
+          <label class="form-check-label" for="crew_loco_qual">Loco type qualifications</label>
+          <small class="text-muted d-block">Allow any crew on any loco type.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="crew_seg_qual" name="ignore_crew_segment_quals">
+          <label class="form-check-label" for="crew_seg_qual">Segment qualifications</label>
+          <small class="text-muted d-block">Allow any crew on any segment.</small>
+        </div>
+
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="crew_change_nodes" name="ignore_crew_change_nodes">
+          <label class="form-check-label" for="crew_change_nodes">Crew-change nodes only</label>
+          <small class="text-muted d-block">Allow crew changes at any node.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="col-12 mt-4">
+    <button type="submit" class="btn btn-primary px-4">Run All Route Optimizers</button>
+  </div>
+</form>
+</div>
+{% endblock %}

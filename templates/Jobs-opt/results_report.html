@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Run Report — {{ run.optimizer_code }}</h2>
+<p class="text-muted">
+  Constraint Set #{{ run.constraint_set_id }} • started {{ run.started_at or "—" }}
+</p>
+
+<div class="row">
+  <div class="col-md-6">
+    <h4>Unscheduled Jobs</h4>
+    {% if unscheduled %}
+      <table class="table table-sm table-striped">
+        <thead><tr><th>Job</th><th>Reasons</th></tr></thead>
+        <tbody>
+        {% for u in unscheduled %}
+          <tr><td>{{ u.job_id }}</td><td>{{ u.reasons }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="alert alert-success">All jobs were scheduled.</div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-6">
+    <h4>Idle Technicians</h4>
+    {% if idle %}
+      <table class="table table-sm table-striped">
+        <thead><tr><th>ID</th><th>Name</th><th>Skills</th></tr></thead>
+        <tbody>
+          {% for t in idle %}
+          <tr>
+            <td>{{ t.tech_id }}</td>
+            <td>{{ t.name }}</td>
+            <td>{{ t.skills | map(attribute='skill') | join(', ') if t.skills else '—' }}</td>
+
+            
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="alert alert-info">No idle technicians for this run.</div>
+    {% endif %}
+  </div>
+</div>
+
+<a class="btn btn-secondary mt-3" href="{{ url_for('jobs_results', cs_id=run.constraint_set_id) }}">Back to results</a>
+{% endblock %}

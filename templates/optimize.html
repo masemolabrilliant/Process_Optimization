@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="mb-3">Run Optimizers</h1>
+
+<form method="post" class="row g-3">
+  <!-- Horizon -->
+  <div class="col-md-3">
+    <label class="form-label">Horizon start</label>
+    <input type="date" name="t_start" class="form-control" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Horizon end</label>
+    <input type="date" name="t_end" class="form-control" required>
+  </div>
+
+  <!-- Workday hours -->
+  <div class="col-md-3">
+    <label class="form-label">Workday start</label>
+    <input type="time" name="workday_start" class="form-control" value="08:00" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Workday end</label>
+    <input type="time" name="workday_end" class="form-control" value="17:00" required>
+  </div>
+
+  <div class="col-12 mt-3">
+    <button type="submit" class="btn btn-primary">Run All Optimizers</button>
+  </div>
+</form>
+
+
+
+{% endblock %}

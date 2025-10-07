@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Schedule — {{ run.optimizer_code }}</h2>
+  <a class="btn btn-outline-secondary"
+     href="{{ url_for('route_results', cs_id=run.constraint_set_id) }}">
+     Back to Results
+  </a>
+</div>
+
+{% if assignments and assignments|length %}
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Cargo</th>
+          <th>Locomotive</th>
+          <th>Depart</th>
+          <th>Arrive</th>
+          <th>Total km</th>
+          <th>Travel h</th>
+          <th>Path (segments)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td>{{ a.cargo_id }}</td>
+          <td>{{ a.loco_id or '—' }}</td>
+          <td>{{ a.depart_ts.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ a.arrive_ts.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ "%.1f"|format(a.total_distance_km or 0) }}</td>
+          <td>{{ "%.2f"|format(a.travel_time_hours or 0) }}</td>
+          <td>
+            {% if a.legs and a.legs|length %}
+              <ol class="mb-0 ps-3">
+                {% for leg in a.legs %}
+                  <li>
+                    <code>{{ leg.segment_id }}</code> — {{ leg.from_node }} → {{ leg.to_node }}
+                    ({{ leg.depart_ts.strftime('%H:%M') }} → {{ leg.arrive_ts.strftime('%H:%M') }},
+                     {{ "%.1f"|format(leg.distance_km or 0) }} km)
+                  </li>
+                {% endfor %}
+              </ol>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-info">No assignments in this run.</div>
+{% endif %}
+{% endblock %}

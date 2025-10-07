@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex align-items-center justify-content-between">
+    <h2 class="mb-0">Add Crew</h2>
+    <a href="{{ url_for('route_crew_list') }}" class="btn btn-secondary">Back</a>
+  </div>
+  <hr>
+
+  <form method="post" action="{{ url_for('route_crew_add') }}" novalidate>
+    <!-- Group A: Base & hours -->
+    <div class="form-row">
+      <div class="form-group col-md-5">
+        <label class="font-weight-bold">Base depot</label>
+        <select name="crew_base_depot" class="form-control" required>
+          <option value="" disabled selected>— Select depot —</option>
+          {% for n in nodes %}
+            <option value="{{ n.node_id }}">{{ n.name }} ({{ n.node_id }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Max shift (hours)</label>
+        <input type="number" min="1" step="1" name="max_shift_hours" class="form-control" placeholder="e.g. 12" required>
+      </div>
+      <div class="form-group col-md-3">
+        <label class="font-weight-bold">Mandatory rest (hours)</label>
+        <input type="number" min="1" step="1" name="mandatory_rest_hours" class="form-control" placeholder="e.g. 12" required>
+      </div>
+    </div>
+
+    <!-- Group B: Qualifications -->
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label class="font-weight-bold d-block">Qualified locomotive types</label>
+        <div class="border rounded p-2">
+          {% for opt in ['diesel','3kV_DC','25kV_AC'] %}
+          <div class="custom-control custom-checkbox custom-control-inline">
+            <input type="checkbox" class="custom-control-input" id="lt_{{ opt }}" name="qual_loco_{{ opt }}" value="1">
+            <label class="custom-control-label" for="lt_{{ opt }}">{{ opt }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="form-group col-md-6">
+        <label class="font-weight-bold">Qualified route sections</label>
+        <select multiple name="qual_segments" class="form-control" size="8">
+          {% for s in segments %}
+            <option value="{{ s.segment_id }}">{{ s.segment_id }} — {{ s.origin_node }} → {{ s.destination_node }}</option>
+          {% endfor %}
+        </select>
+        <small class="form-text text-muted">Hold Ctrl/Cmd to select multiple.</small>
+      </div>
+    </div>
+
+    <!-- Group C: Availability (rows like “maintenance windows”) -->
+    <div class="form-group">
+      <label class="font-weight-bold">Availability (weekday/time slots)</label>
+      <div id="avail-rows"></div>
+      <input type="hidden" id="avail-len" name="avail_len" value="0">
+      <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="add-avail">Add slot</button>
+      <small class="form-text text-muted">Example: Mon 06:00–18:00, Tue 06:00–18:00, etc.</small>
+    </div>
+
+    <div class="mt-3">
+      <button class="btn btn-primary">Save</button>
+      <a href="{{ url_for('route_crew_list') }}" class="btn btn-secondary ml-2">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  const weekdays = [
+    [0,'Mon'],[1,'Tue'],[2,'Wed'],[3,'Thu'],[4,'Fri'],[5,'Sat'],[6,'Sun']
+  ];
+  const list = document.getElementById('avail-rows');
+  const lenEl = document.getElementById('avail-len');
+  document.getElementById('add-avail').addEventListener('click', function () {
+    const i = parseInt(lenEl.value||'0',10);
+    const opts = weekdays.map(w=>`<option value="${w[0]}">${w[1]}</option>`).join('');
+    const row = document.createElement('div');
+    row.className = 'form-row align-items-end mb-2';
+    row.innerHTML = `
+      <div class="form-group col-md-4">
+        <label>Weekday</label>
+        <select name="avail_${i}_weekday" class="form-control">${opts}</select>
+      </div>
+      <div class="form-group col-md-3">
+        <label>Start</label>
+        <input type="time" name="avail_${i}_start" class="form-control">
+      </div>
+      <div class="form-group col-md-3">
+        <label>End</label>
+        <input type="time" name="avail_${i}_end" class="form-control">
+      </div>
+      <div class="form-group col-md-2">
+        <button type="button" class="btn btn-outline-danger btn-block remove">Remove</button>
+      </div>`;
+    list.appendChild(row);
+    lenEl.value = i+1;
+    row.querySelector('.remove').addEventListener('click', ()=>row.remove());
+  });
+})();
+</script>
+{% endblock %}

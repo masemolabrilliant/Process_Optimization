@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Locomotives{% endblock %}
+{% block content %}
+<div class="container mt-4">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Locomotives</h2>
+  <a class="btn btn-primary" href="{{ url_for('route_locomotives_add') }}">Add Locomotive</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+  <tr>
+    <th>Loco ID</th>
+    <th>Type</th>
+    <th>Home depot</th>
+    <th>Min crew</th>
+    <th>Max crew</th>
+    <th>Haul (t)</th>
+    <th>Max wagons</th>
+    <th>Availability</th>      <!-- CHANGED -->
+    <th>Current location</th>
+    <th class="text-end">Actions</th>
+  </tr>
+</thead>
+<tbody>
+{% for l in locomotives %}
+  <tr>
+    <td>{{ l.loco_id }}</td>
+    <td>{{ l.type }}</td>
+    <td>{{ nodes.get(l.home_depot) or "—" }}</td>
+    <td>{{ l.min_required_crew or "—" }}</td>
+    <td>{{ l.max_crew_allowed  or "—" }}</td>
+    <td>{{ l.haulage_capacity_tons or "—" }}</td>
+    <td>{{ l.max_wagons or "—" }}</td>
+
+    <!-- count, clickable to edit -->
+  
+
+    <!-- summary like technician availability -->
+    <td>
+      {% if l.availability_status == 'maintenance' %}
+        <span class="badge bg-warning text-dark">maintenance</span>
+      {% else %}
+        <span class="badge bg-success">available</span>
+      {% endif %}
+      <div class="small text-muted">{{ maint_map.get(l.loco_id, '—') }}</div>
+    </td>
+
+    <td>{{ nodes.get(l.current_location) or "—" }}</td>
+    <td class="text-end">
+      <a class="btn btn-sm btn-outline-secondary"
+         href="{{ url_for('route_locomotives_edit', loco_id=l.loco_id) }}">Edit</a>
+      <form class="d-inline" method="post"
+            action="{{ url_for('route_locomotives_delete', loco_id=l.loco_id) }}"
+            onsubmit="return confirm('Delete {{ l.loco_id }}?');">
+        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+{% else %}
+  <tr><td colspan="11" class="text-center text-muted py-4">No locomotives yet.</td></tr>
+{% endfor %}
+</tbody>
+
+    </table>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+

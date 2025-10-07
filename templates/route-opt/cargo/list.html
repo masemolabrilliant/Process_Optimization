@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-3">Cargo</h2>
+
+
+  <a href="{{ url_for('route_cargo_add') }}" class="btn btn-primary mb-3">Add Cargo</a>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Type</th>
+        <th>Weight (t)</th>
+        <th>Wagons</th>
+        <th>Origin</th>
+        <th>Destination</th>
+        <th>Ready</th>
+        <th>Due</th>
+        <th>Priority</th>
+        <th>Late Penalty</th>
+        <th>Electric</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in cargo %}
+      <tr>
+        <td>{{ c.cargo_id }}</td>
+        <td>{{ c.cargo_type or '—' }}</td>
+        <td>{{ c.cargo_weight_tons or '—' }}</td>
+        <td>{{ c.wagons_required or '—' }}</td>
+        <td>{{ c.origin_node }} — {{ nodes.get(c.origin_node, '') }}</td>
+        <td>{{ c.destination_node }} — {{ nodes.get(c.destination_node, '') }}</td>
+        <td>{{ c.ready_time or '—' }}</td>
+        <td>{{ c.due_time or '—' }}</td>
+        <td>{{ c.priority_level or '—' }}</td>
+        <td>{{ c.late_penalty_per_hr or '—' }}</td>
+        <td>{{ 'Yes' if c.must_use_electric else 'No' }}</td>
+        <td class="text-nowrap">
+          <a class="btn btn-sm btn-warning" href="{{ url_for('route_cargo_edit', cargo_id=c.cargo_id) }}">Edit</a>
+          <form method="post" style="display:inline"
+                action="{{ url_for('route_cargo_delete', cargo_id=c.cargo_id) }}"
+                onsubmit="return confirm('Delete this cargo?');">
+            <button class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="12" class="text-center">No cargo added yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
